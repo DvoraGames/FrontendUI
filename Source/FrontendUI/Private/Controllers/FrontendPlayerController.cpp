@@ -4,6 +4,7 @@
 
 #include "Kismet/GameplayStatics.h"
 #include "Camera/CameraActor.h"
+#include "FrontendSettings/FrontendGameUserSettings.h"
 
 UInputMappingContext* AFrontendPlayerController::GetGlobalIMC() const
 {
@@ -27,5 +28,14 @@ void AFrontendPlayerController::OnPossess(APawn* aPawn)
 	{
 		// Ativa a primeira câmera encontrada como view target
 		SetViewTarget(FoundCameras[0]);
+	}
+	
+	if (UFrontendGameUserSettings* GameUserSettings = UFrontendGameUserSettings::Get())
+	{
+		if (GameUserSettings->GetLastCPUBenchmarkResult() == -1.f || GameUserSettings->GetLastGPUBenchmarkResult() == -1.f)
+		{
+			GameUserSettings->RunHardwareBenchmark();
+			GameUserSettings->ApplyHardwareBenchmarkResults();
+		}
 	}
 }

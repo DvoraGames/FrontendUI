@@ -386,6 +386,36 @@ void UOptionsDataRegistry::InitVideoCollectionTab()
 	VideoTabCollection->SetDataID(FName("VideoTabCollection"));
 	VideoTabCollection->SetDataDisplayName(GetTableTextByKey("Menus.Options.Video"));
 	
+	/*** Display Category ***/
+	{
+		UListDataObject_Category* DisplayCategory = NewObject<UListDataObject_Category>();
+		DisplayCategory->SetDataID(FName("DisplayCategory"));
+		DisplayCategory->SetDataDisplayName(FText::FromString(TEXT("Display")));
+		
+		VideoTabCollection->AddChildListData(DisplayCategory);
+		
+		/*** Window Mode Option ***/
+		{
+			UListDataObject_StringEnumCarousel* WindowMode = NewObject<UListDataObject_StringEnumCarousel>();
+			WindowMode->SetDataID(FName("WindowMode"));
+			WindowMode->SetDataDisplayName(FText::FromString(TEXT("Window Mode")));
+			WindowMode->SetDescriptionRichText(FText::FromString(TEXT("Window Mode Description")));
+		
+			WindowMode->AddEnumOption(EWindowMode::Fullscreen, FText::FromString(TEXT("Fullscreen")));
+			WindowMode->AddEnumOption(EWindowMode::WindowedFullscreen, FText::FromString(TEXT("Borderless Window")));
+			WindowMode->AddEnumOption(EWindowMode::Windowed, FText::FromString(TEXT("Windowed")));
+		
+			WindowMode->SetDefaultValueFromEnumOption(EWindowMode::WindowedFullscreen);
+		
+			WindowMode->SetDataDynamicGetter(MAKE_OPTIONS_DATA_CONTROL(GetFullscreenMode));
+			WindowMode->SetDataDynamicSetter(MAKE_OPTIONS_DATA_CONTROL(SetFullscreenMode));
+		
+			WindowMode->SetShouldApplySettingsImmediately(true);
+		
+			DisplayCategory->AddChildListData(WindowMode);
+		}
+	}
+	
 	RegisteredOptionsTabCollections.Add(VideoTabCollection);
 }
 
