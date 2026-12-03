@@ -24,9 +24,13 @@ void UListDataObject_String::OnDataObjectInitialized()
 	}
 
 	// Sobrescreve com o valor atual retornado pelo backend, se válido.
-	if (DataDynamicGetter && !DataDynamicGetter->GetValueAsString().IsEmpty())
+	if (DataDynamicGetter)
 	{
-		CurrentStringValue = DataDynamicGetter->GetValueAsString();
+		FString BackendValue = DataDynamicGetter->GetValueAsString();
+		if (!BackendValue.IsEmpty())
+		{
+			CurrentStringValue = BackendValue;
+		}
 	}
 	
 	// Atualiza o texto de exibição com base no valor atual.

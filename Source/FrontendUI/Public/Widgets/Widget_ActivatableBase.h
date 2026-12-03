@@ -16,7 +16,7 @@
 */
 class AFrontendPlayerController;
 
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 class FRONTENDUI_API UWidget_ActivatableBase : public UCommonActivatableWidget
 {
 	GENERATED_BODY()

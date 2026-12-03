@@ -24,7 +24,7 @@ class UOptionsDataRegistry;
  * 
  * Instancia e gerencia um UOptionsDataRegistry para fornecer os dados das opções enquanto a tela estiver viva.
  */
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 class FRONTENDUI_API UWidget_OptionsScreen : public UWidget_ActivatableBase
 {
 	GENERATED_BODY()

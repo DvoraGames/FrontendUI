@@ -7,7 +7,7 @@
 #include "Widget_ListEntry_Carousel.generated.h"
 
 class UListDataObject_StringCarousel;
-class UFrontendCommonCarousel;
+class UWidget_Carousel;
 class UFrontendCommonButtonBase;
 
 /**
@@ -17,7 +17,7 @@ class UFrontendCommonButtonBase;
 * Exibe a opção atual no Rotator e permite navegar entre os valores
 * usando os botões anterior/próximo ou o próprio Rotator.
 */
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 class FRONTENDUI_API UWidget_ListEntry_Carousel : public UWidget_ListEntry_Base
 {
 	GENERATED_BODY()
@@ -64,7 +64,7 @@ private:
 	
 	// Carousel animado que exibe as opções disponíveis e suporta navegação com loop. (Classe customizada)
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget, AllowPrivateAccess = "true"))
-	UFrontendCommonCarousel* CommonCarousel_AvailableOptions;
+	UWidget_Carousel* CommonCarousel_AvailableOptions;
 	
     // Botão usado para avançar uma opção no carrossel.
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget, AllowPrivateAccess = "true"))

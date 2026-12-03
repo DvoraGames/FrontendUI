@@ -3,13 +3,10 @@
 
 #include "Widgets/Options/ListEntries/Widget_ListEntry_Carousel.h"
 
-#include "CommonTreeView.h"
-#include "FrontendDebugerHelper.h"
-#include "Microsoft/AllowMicrosoftPlatformTypes.h"
 #include "Widgets/Components/FrontendCommonButtonBase.h"
 #include "Widgets/Options/DataObjects/ListDataObject_Base.h"
 #include "Widgets/Options/DataObjects/ListDataObject_StringCarousel.h"
-#include "Widgets/Components/FrontendCommonCarousel.h"
+#include "Widgets/Components/Widget_Carousel.h"
 
 void UWidget_ListEntry_Carousel::NativeOnInitialized()
 {
@@ -20,6 +17,9 @@ void UWidget_ListEntry_Carousel::NativeOnInitialized()
 	
 	// Vincula o clique do botão direito para pedir ao DataObject avançar uma opção.
 	CommonButton_NextOption->OnClicked().AddUObject(this, &ThisClass::OnNextClicked);
+	
+	// Vincula o delegate de rotação para notificar/atualizar o DataObject ao navegar.
+	CommonCarousel_AvailableOptions->OnRotatedEvent.AddUObject(this, &ThisClass::OnCarouselRotated);
 }
 
 void UWidget_ListEntry_Carousel::OnOwningListDataObjectSet(UListDataObject_Base* InOwningListDataObject)
@@ -29,14 +29,17 @@ void UWidget_ListEntry_Carousel::OnOwningListDataObjectSet(UListDataObject_Base*
 	// Faz o cast para o tipo específico de carrossel e guarda em cache para uso nos cliques e atualizações.
 	CachedOwningCarouselDataObject = CastChecked<UListDataObject_StringCarousel>(InOwningListDataObject);
 	
-	// Popula o Carousel com as opções disponíveis (Classe customizada).
-	CommonCarousel_AvailableOptions->PopulateCarouselLabels(CachedOwningCarouselDataObject->GetAvailableOptionsTextArray());
+	const TArray<FText>& AvailableLabels = CachedOwningCarouselDataObject->GetAvailableOptionsTextArray();
+	const FText& CurrentDisplayText = CachedOwningCarouselDataObject->GetCurrentDisplayText();
 	
-	// Seleciona o valor atual do DataObject.
-	CommonCarousel_AvailableOptions->SetSelectedByText(CachedOwningCarouselDataObject->GetCurrentDisplayText());
+	const int32 InitialIndex = AvailableLabels.IndexOfByPredicate(
+		[&CurrentDisplayText](const FText& TextItem)
+		{
+			return TextItem.EqualTo(CurrentDisplayText);
+		});
 	
-	// Vincula o delegate de rotação para notificar/atualizar o DataObject ao navegar.
-	CommonCarousel_AvailableOptions->OnRotatedEvent.AddUObject(this, &ThisClass::OnCarouselRotated);
+	// Popula o Carousel já com o índice atual selecionado para evitar seleção dupla.
+	CommonCarousel_AvailableOptions->PopulateCarouselLabels(AvailableLabels, InitialIndex != INDEX_NONE ? InitialIndex : 0);
 	
 	// Sincroniza a expansão dos filhos com o valor atual selecionado no Carousel.
 	SyncTreeExpansion(
@@ -101,7 +104,7 @@ void UWidget_ListEntry_Carousel::OnCarouselRotated(int32 NewIndex, bool bFromNav
 	if (!CachedOwningCarouselDataObject) return;
 	
 	// Repassa o texto selecionado no Carousel ao DataObject para persistir a mudança.
-	CachedOwningCarouselDataObject->OnCarouselInitiatedValueChange(CommonCarousel_AvailableOptions->GetSelectedText());
+	CachedOwningCarouselDataObject->OnCarouselInitiatedValueChange(NewIndex);
 	
 	// Repassa o texto selecionado no Carousel ao DataObject para persistir a mudança.
 	SyncTreeExpansion(

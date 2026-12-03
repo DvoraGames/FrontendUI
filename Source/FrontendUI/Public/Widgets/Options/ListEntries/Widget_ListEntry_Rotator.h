@@ -17,7 +17,7 @@ class UFrontendCommonButtonBase;
 * Exibe a opção atual no Rotator e permite navegar entre os valores
 * usando os botões anterior/próximo ou o próprio Rotator.
 */
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 class FRONTENDUI_API UWidget_ListEntry_Rotator : public UWidget_ListEntry_Base
 {
 	GENERATED_BODY()

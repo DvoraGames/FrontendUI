@@ -18,7 +18,7 @@ class UCommonTextBlock;
 * Recebe um UListDataObject_Base e exibe seus metadados informativos:
 * título, imagem, descrição, detalhes dinâmicos e motivo de desabilitação.
 */
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 class FRONTENDUI_API UWidget_OptionsDetailsView : public UUserWidget
 {
 	GENERATED_BODY()

@@ -13,7 +13,7 @@
 * uma opção pelo texto em vez de pelo índice, com fallback visual
 * caso o valor não exista na lista de opções.
 */
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 class FRONTENDUI_API UFrontendCommonRotator : public UCommonRotator
 {
 	GENERATED_BODY()

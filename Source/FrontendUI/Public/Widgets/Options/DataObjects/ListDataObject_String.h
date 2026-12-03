@@ -22,10 +22,10 @@ public:
 	//** ----------------------------------
     
 	/** Getters e Setters **/
-	LIST_DATA_ACCESSOR(TArray<FString>, AvailableOptionsStringArray)
-	LIST_DATA_ACCESSOR(TArray<FText>, AvailableOptionsTextArray)
-	LIST_DATA_ACCESSOR(FString, CurrentStringValue)
-	LIST_DATA_ACCESSOR(FText, CurrentDisplayText)
+	LIST_DATA_ACCESSOR_REF(TArray<FString>, AvailableOptionsStringArray)
+	LIST_DATA_ACCESSOR_REF(TArray<FText>, AvailableOptionsTextArray)
+	LIST_DATA_ACCESSOR_REF(FString, CurrentStringValue)
+	LIST_DATA_ACCESSOR_REF(FText, CurrentDisplayText)
 	LIST_DATA_ACCESSOR(bool,  bShouldActiveChildren)
 	
 	//~ Begin UListDataObject_Base Interface	
@@ -43,7 +43,7 @@ public:
 	void AddChildrenDeactivateStringValues(const TArray<FString>& InStringArray);
 	
 	// Retorna a lista de valores que desativam ou colapsam os filhos.
-	TArray<FString> GetCollapseOrDisableStringArray() const { return CollapseOrDisableStringArray; }
+	const TArray<FString>& GetCollapseOrDisableStringArray() const { return CollapseOrDisableStringArray; }
 	
 	// Retorna se os filhos devem ser ativados.
 	bool ShouldActivateChildren() const;

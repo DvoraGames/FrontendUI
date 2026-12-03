@@ -16,9 +16,14 @@ enum class EToggleActionType : uint8;
  * Uso: LIST_DATA_ACCESSOR(FText, DataDisplayName) → GetDataDisplayName() / SetDataDisplayName()
  */
 /*? OBS: A barra invertida \ no final de cada linha da macro serve para continuar a definição em múltiplas linhas */
+// Definição (uma macro para tipos simples/ponteiros e outra para structs/arrays)
 #define LIST_DATA_ACCESSOR(DataType, PropertyName) \
 	FORCEINLINE DataType Get##PropertyName() const { return PropertyName; } \
 	void Set##PropertyName(DataType In##PropertyName) { PropertyName = In##PropertyName; }
+
+#define LIST_DATA_ACCESSOR_REF(DataType, PropertyName) \
+	FORCEINLINE const DataType& Get##PropertyName() const { return PropertyName; } \
+	void Set##PropertyName(const DataType& In##PropertyName) { PropertyName = In##PropertyName; }
 
 DECLARE_DELEGATE(FOnToggleActionClicked);
 
@@ -49,10 +54,10 @@ public:
 
 	/** Getters e Setters **/
 	LIST_DATA_ACCESSOR(FName, DataID)
-	LIST_DATA_ACCESSOR(FText, DataDisplayName)
-	LIST_DATA_ACCESSOR(FText, DescriptionRichText)
-	LIST_DATA_ACCESSOR(FText, DisabledRichText)
-	LIST_DATA_ACCESSOR(TSoftObjectPtr<UTexture2D>, SoftDescriptionImage)
+	LIST_DATA_ACCESSOR_REF(FText, DataDisplayName)
+	LIST_DATA_ACCESSOR_REF(FText, DescriptionRichText)
+	LIST_DATA_ACCESSOR_REF(FText, DisabledRichText)
+	LIST_DATA_ACCESSOR_REF(TSoftObjectPtr<UTexture2D>, SoftDescriptionImage)
 
 	// Inicializa o DataObject.
 	void InitDataObject();

@@ -18,7 +18,7 @@ class UFrontendCommonButtonBase;
 * Configurado no Blueprint filho com a classe de botão e a quantidade
 * de abas placeholder para preview no editor.
 */
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 		class FRONTENDUI_API UFrontendTabListWidgetBase : public UCommonTabListWidgetBase
 {
 	GENERATED_BODY()

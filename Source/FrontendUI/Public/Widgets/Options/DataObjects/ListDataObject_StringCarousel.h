@@ -24,7 +24,7 @@ public:
 	//** ----------------------------------
 	
 	// Atualiza o valor selecionado a partir de um texto - chamado pelo componente visual Carousel.
-	void OnCarouselInitiatedValueChange(const FText& InNewSelectedText);
+	void OnCarouselInitiatedValueChange(int32 InNewSelectedIndex);
 	
 };
 
@@ -76,4 +76,64 @@ private:
 	
 	// Texto padrão exibido para o estado true.
 	FText TrueDisplayText = FText::FromString(TEXT("On"));
+};
+
+/**
+* UListDataObject_StringEnumCarousel
+*
+* DataObject para opções de carrossel baseadas em UEnum.
+* Converte valores de enumeração para FString internamente, permitindo
+* integrá-los ao fluxo padrão de opções de texto e persistência via Reflection.
+*/
+UCLASS()
+class FRONTENDUI_API UListDataObject_StringEnumCarousel : public UListDataObject_StringCarousel
+{
+	GENERATED_BODY()
+	
+public:
+	//** ----------------------------------
+	//** Base
+	//** ----------------------------------
+
+	// Registra uma opção de enumeração associando seu nome interno ao texto exibido na UI.
+	template<typename EnumType>
+	void AddEnumOption(EnumType InEnumOption, const FText& InDisplayText)
+	{
+		// Obtém os metadados de Reflection do enum informado.
+		const UEnum* StaticEnumOption = StaticEnum<EnumType>();
+		check(StaticEnumOption);
+		
+		// Converte o valor do enum para sua representação em string (suporta enum e enum class).
+		const FString ConvertedEnumString = StaticEnumOption->GetNameStringByValue(static_cast<int64>(InEnumOption));
+		
+		// Adiciona a opção dinâmica usando a string convertida e o texto traduzível.
+		AddDynamicOption(ConvertedEnumString, InDisplayText);
+	}
+	
+	// Retorna o valor atualmente selecionado convertido de volta para o tipo EnumType.
+	template<typename EnumType>
+	EnumType GetCurrentValueAsEnum() const
+	{
+		// Obtém os metadados de Reflection do enum informado.
+		const UEnum* StaticEnumOption = StaticEnum<EnumType>();
+		check(StaticEnumOption);
+		
+		// Converte a string atual para o valor int64 do enum e faz o cast seguro para EnumType.
+		return static_cast<EnumType>(StaticEnumOption->GetValueByNameString(GetCurrentStringValue()));
+	}
+	
+	// Define o valor padrão da opção a partir de um valor de enumeração.
+	template<typename EnumType>
+	void SetDefaultValueFromEnumOption(EnumType InEnumOption)
+	{
+		// Obtém os metadados de Reflection do enum informado.
+		const UEnum* StaticEnumOption = StaticEnum<EnumType>();
+		check(StaticEnumOption);
+		
+		// Converte o valor padrão do enum para string (suporta enum e enum class).
+		const FString ConvertedEnumString = StaticEnumOption->GetNameStringByValue(static_cast<int64>(InEnumOption));
+		
+		// Registra a string convertida como valor padrão na classe base.
+		SetDefaultValueFromString(ConvertedEnumString);
+	}
 };

@@ -75,7 +75,7 @@ public:
 * Recebe um UConfirmScreenInfoObject com os dados e cria os botões dinamicamente via DynamicEntryBox.
 * Cada botão dispara o callback com seu tipo (Confirmed, Cancelled, Closed) e fecha o modal.
 */
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 class FRONTENDUI_API UWidget_ConfirmScreen : public UWidget_ActivatableBase
 {
 	GENERATED_BODY()

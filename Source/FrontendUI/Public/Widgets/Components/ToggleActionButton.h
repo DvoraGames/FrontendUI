@@ -17,7 +17,7 @@ class UCommonLazyImage;
  * Botão base que representa uma ação de toggle (Expand, Mute, Link) e alterna
  * seu ícone/estado visual conforme o tipo de ação e se está ativa.
  */
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 class FRONTENDUI_API UToggleActionButton : public UCommonButtonBase
 {
 	GENERATED_BODY()

@@ -3,26 +3,19 @@
 #include "Widgets/Options/DataObjects/ListDataObject_StringCarousel.h"
 #include "Widgets/Options/OptionsDataInteractionHelper.h"
 
-void UListDataObject_StringCarousel::OnCarouselInitiatedValueChange(const FText& InNewSelectedText)
+void UListDataObject_StringCarousel::OnCarouselInitiatedValueChange(const int32 InNewSelectedIndex)
 {
 	// Armazena os arrays de opções para evitar chamadas repetidas aos getters.
-	const TArray<FText> AvailableTexts = GetAvailableOptionsTextArray();
-	const TArray<FString> AvailableStrings = GetAvailableOptionsStringArray();
+	const TArray<FText>& AvailableTexts = GetAvailableOptionsTextArray();
+	const TArray<FString>& AvailableStrings = GetAvailableOptionsStringArray();
 	
-    // Busca o índice do texto recebido no array de textos exibidos.
-	const int32 FoundIndex = AvailableTexts.IndexOfByPredicate(
-		[InNewSelectedText](const FText& AvailableText)->bool
-		{
-			return AvailableText.EqualTo(InNewSelectedText);
-		}
-		);
-	
-    // Retorna se o índice encontrado for inválido ou não existir no array de valores internos.
-	if (FoundIndex == INDEX_NONE || !AvailableStrings.IsValidIndex(FoundIndex)) return;
+	// Verifica se o índice é válido para ambos os arrays.
+	if (!AvailableStrings.IsValidIndex(InNewSelectedIndex) || 
+		!AvailableTexts.IsValidIndex(InNewSelectedIndex)) return;
 	
     // Atualiza o texto e o valor interno com base no índice encontrado.
-	SetCurrentDisplayText(InNewSelectedText);
-	SetCurrentStringValue(GetAvailableOptionsStringArray()[FoundIndex]);
+	SetCurrentDisplayText(AvailableTexts[InNewSelectedIndex]);
+	SetCurrentStringValue(AvailableStrings[InNewSelectedIndex]);
 		
 	// Verifica se o Setter via Reflection está configurado
 	if (DataDynamicSetter)

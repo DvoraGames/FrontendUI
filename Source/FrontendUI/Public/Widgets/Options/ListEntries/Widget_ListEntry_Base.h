@@ -23,7 +23,7 @@ class UCommonTextBlock;
 *
 * Subclasses como Carousel e Slider herdam daqui para adicionar interações específicas.
 */
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 class FRONTENDUI_API UWidget_ListEntry_Base : public UCommonUserWidget, public IUserObjectListEntry
 {
 	GENERATED_BODY()

@@ -19,7 +19,7 @@ class UAnalogSlider;
 * Sincroniza o valor exibido no texto e no slider com o DataObject_Scalar,
 * além de encaminhar as alterações do usuário para o backend.
 */
-UCLASS(Abstract, BlueprintType, meta=(DisableNaiveTick))
+UCLASS(Abstract, BlueprintType, meta=(DisableNativeTick))
 class FRONTENDUI_API UWidget_ListEntry_Scalar : public UWidget_ListEntry_Base
 {
 	GENERATED_BODY()

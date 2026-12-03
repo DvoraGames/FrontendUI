@@ -27,11 +27,11 @@ public:
 	//** ----------------------------------
     
 	/** Getters e Setters **/
-	LIST_DATA_ACCESSOR(TRange<float>, DisplayValueRange);
-	LIST_DATA_ACCESSOR(TRange<float>, OutputValueRange);
+	LIST_DATA_ACCESSOR_REF(TRange<float>, DisplayValueRange);
+	LIST_DATA_ACCESSOR_REF(TRange<float>, OutputValueRange);
 	LIST_DATA_ACCESSOR(float, SliderStepSize);
 	LIST_DATA_ACCESSOR(ECommonNumericType, DisplayNumericType);
-	LIST_DATA_ACCESSOR(FCommonNumberFormattingOptions, NumberFormattingOptions);
+	LIST_DATA_ACCESSOR_REF(FCommonNumberFormattingOptions, NumberFormattingOptions);
 	LIST_DATA_ACCESSOR(bool, bIsLinked);
 	
 	//~ Begin UListDataObject_Base Interface	
