@@ -31,6 +31,12 @@ void UWidget_Carousel::PopulateCarouselLabels(const TArray<FText>& Labels, const
 {
 	if (!FrontendWidgetCarousel_MyCarousel) return;
 	
+	// Cancela qualquer verificação de transição pendente antes de reconstruir os slots
+	if (const UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(TransitionVisibilityTimerHandle);
+	}
+	
 	// Guarda o LoopMode original na primeira vez para não perdê-lo quando a entry for reciclada
 	if (!DefaultLoopMode.IsSet())
 	{
@@ -46,32 +52,18 @@ void UWidget_Carousel::PopulateCarouselLabels(const TArray<FText>& Labels, const
 		: DefaultLoopMode.GetValue();
 	FrontendWidgetCarousel_MyCarousel->SetLoopMode(EffectiveLoopMode);
 	
-	const int32 ExistingCount = FrontendWidgetCarousel_MyCarousel->GetChildrenCount();
-	const int32 NeededCount = OptionsLabels.Num();
-	const int32 ReuseCount = FMath::Min(ExistingCount, NeededCount);
+	// Limpa transição pendente, reseta o índice ativo e remove os slots antigos antes de repopular.
+	FrontendWidgetCarousel_MyCarousel->ResetTransition();
+	FrontendWidgetCarousel_MyCarousel->SetActiveWidgetIndex(0);
+	FrontendWidgetCarousel_MyCarousel->ClearChildren();
 	
-	// Reaproveita os slots existentes atualizando apenas o texto
-	for (int32 i = 0; i < ReuseCount; ++i)
+	// Cria os novos slots para cada opção.
+	for (const FText& Label : OptionsLabels)
 	{
-		if (UWidget_CarouselOption* OptionWidget = Cast<UWidget_CarouselOption>(FrontendWidgetCarousel_MyCarousel->GetChildAt(i)))
-		{
-			OptionWidget->SetOptionText(OptionsLabels[i]);
-		}
-	}
-	
-	// Cria apenas os slots que faltam
-	for (int32 i = ReuseCount; i < NeededCount; ++i)
-	{
-		if (UWidget_CarouselOption* OptionWidget = CreateCarouselOption(OptionsLabels[i]))
+		if (UWidget_CarouselOption* OptionWidget = CreateCarouselOption(Label))
 		{
 			FrontendWidgetCarousel_MyCarousel->AddChild(OptionWidget);
 		}
-	}
-	
-	// Remove os slots excedentes de trás para frente
-	for (int32 i = ExistingCount - 1; i >= NeededCount; --i)
-	{
-		FrontendWidgetCarousel_MyCarousel->RemoveChildAt(i);
 	}
 	
 	SelectedIndex = 0;
@@ -79,6 +71,12 @@ void UWidget_Carousel::PopulateCarouselLabels(const TArray<FText>& Labels, const
 	{
 		const int32 SafeInitialIndex = OptionsLabels.IsValidIndex(InitialSelectedIndex) ? InitialSelectedIndex : 0;
 		SetSelectedByIndex(SafeInitialIndex);
+		
+		// Garante posicionamento instantâneo no índice inicial sem animação residual.
+		FrontendWidgetCarousel_MyCarousel->ResetTransition();
+		
+		// Deixa visível apenas a opção inicial e oculta as demais para evitar sobreposição
+		UpdateOptionsVisibility(SelectedIndex);
 	}
 	
 	// Notifica o Blueprint que a população foi concluída
@@ -99,6 +97,8 @@ void UWidget_Carousel::SetSelectedByIndex(int32 InIndexValue)
 	
 	// Define que o indice selecionado é o do parametro (sem offset)
 	SelectedIndex = InIndexValue;
+	
+	UpdateOptionsVisibility(SelectedIndex);
 	
 	// Notifica o Blueprint a opção selecionada
 	BP_OnOptionSelected(SelectedIndex);
@@ -231,7 +231,25 @@ void UWidget_Carousel::ShiftInternal(const ECarouselDirection Direction, const b
 	// Só atualiza o estado se o Switcher confirmou que houve movimento
 	if (bDidMove)
 	{
+		// Salva o índice anterior para mantê-lo visível junto com o novo durante a animação
+		const int32 PreviousIndex = SelectedIndex;
+		
 		SelectedIndex = FrontendWidgetCarousel_MyCarousel->GetActiveWidgetIndex();
+		
+		// Exibe apenas o slot novo e o anterior durante o movimento; os demais ficam ocultos
+		UpdateOptionsVisibility(SelectedIndex, PreviousIndex);
+		
+		// Inicia um timer curto para ocultar o slot anterior assim que a animação terminar
+		if (UWorld* World = GetWorld())
+		{
+			World->GetTimerManager().SetTimer(
+				TransitionVisibilityTimerHandle,
+				this,
+				&ThisClass::CheckTransitionFinished,
+				0.05f,
+				true
+				);
+		}
 		
 		// Dispara o delegate nativo com o índice e a flag de origem
 		OnRotatedEvent.Broadcast(SelectedIndex, bFromNavigation);
@@ -253,4 +271,44 @@ UWidget_CarouselOption* UWidget_Carousel::CreateCarouselOption(const FText& InTe
 		
 	// Retorna o widget para ser adicionado ao switcher
 	return OptionWidget;
+}
+
+void UWidget_Carousel::UpdateOptionsVisibility(int32 PrimaryIndex, int32 SecondaryIndex) const
+{
+	// Aborta se o widget não for valido
+	if (!FrontendWidgetCarousel_MyCarousel) return;
+
+	// Armazena a quantidade de filhos em uma variavel local
+	const int32 ChildCount = FrontendWidgetCarousel_MyCarousel->GetChildrenCount();
+	
+	// Itera sobre todos os filhos
+	for (int32 i = 0; i < ChildCount; ++i)
+	{
+		// Armazena o widget filho no index atual do loop e Verifica se ele é valido
+		if (UWidget* ChildWidget = FrontendWidgetCarousel_MyCarousel->GetChildAt(i))
+		{
+			// O slot só é visivel se for a opção atual (PrimaryIndex) ou a anterior durante uma animação de slide (SecondaryIndex).
+			// Fora de transição, SecondaryIndex é INDEX_NONE (-1), então só o PrimaryIndex dá true.
+			const bool bShouldBeVisible = (i == PrimaryIndex || i == SecondaryIndex);
+			
+			// Se true: desenha na tela, mas não intercepta cliques do botão pai.
+			// Se false: não desenha na tela, mas mantém o espaço no layout para as setas < e > não mudarem de posição.
+			ChildWidget->SetVisibility(bShouldBeVisible ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Hidden);
+		}
+	}
+}
+
+void UWidget_Carousel::CheckTransitionFinished()
+{
+	// Quando o carrossel não estiver mais em transição, encerra o timer e oculta o slot anterior
+	if (!FrontendWidgetCarousel_MyCarousel || !FrontendWidgetCarousel_MyCarousel->IsInTransition())
+	{
+		if (const UWorld* World = GetWorld())
+		{
+			World->GetTimerManager().ClearTimer(TransitionVisibilityTimerHandle);
+		}
+		
+		// Mantém visível somente a opção atualmente selecionada
+		UpdateOptionsVisibility(SelectedIndex);
+	}
 }

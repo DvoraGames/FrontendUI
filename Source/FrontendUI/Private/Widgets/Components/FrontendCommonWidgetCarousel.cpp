@@ -90,3 +90,20 @@ void UFrontendCommonWidgetCarousel::NextItem(bool& bDidMove)
 	bDidMove = true;
 	
 }
+
+void UFrontendCommonWidgetCarousel::ResetTransition() const
+{
+	if (MyCommonWidgetCarousel.IsValid())
+	{
+		// Limpa qualquer transição em andamento.
+		MyCommonWidgetCarousel->ResetTransition();
+	}
+}
+
+bool UFrontendCommonWidgetCarousel::IsInTransition() const
+{
+	return MyCommonWidgetCarousel.IsValid() && 
+		!FMath::IsNearlyZero(MyCommonWidgetCarousel->GetPrimarySlide(), 0.001f);
+}
+
+

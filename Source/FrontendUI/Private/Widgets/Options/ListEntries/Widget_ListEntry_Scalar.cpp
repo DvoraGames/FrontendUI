@@ -41,8 +41,11 @@ void UWidget_ListEntry_Scalar::OnOwningListDataObjectSet(UListDataObject_Base* I
 	AnalogSlider_SettingSlider->SetMaxValue(CachedOwningScalarDataObject->GetDisplayValueRange().GetUpperBoundValue());
 	
 	AnalogSlider_SettingSlider->SetStepSize(CachedOwningScalarDataObject->GetSliderStepSize());
-	// Sincroniza o valor atual do slider com base no DataObject.
-	AnalogSlider_SettingSlider->SetValue(CachedOwningScalarDataObject->GetCurrentValue());	
+	// Sincroniza o valor atual do slider com base no DataObject sem disparar alteração de backend.
+	{
+		TGuardValue<bool> SyncGuard(bIsSyncingSliderValue, true);
+		AnalogSlider_SettingSlider->SetValue(CachedOwningScalarDataObject->GetCurrentValue());
+	}
 	
 	if (CachedOwningScalarDataObject->HasLinkedChild())
 	{
@@ -62,8 +65,11 @@ void UWidget_ListEntry_Scalar::OnOwningListDataObjectModified(UListDataObject_Ba
 	// Atualiza o valor exibido no texto numérico.
 	CommonNumeric_SettingValue->SetCurrentValue(CachedOwningScalarDataObject->GetCurrentValue());
 	
-	// Atualiza o valor atual exibido no slider.
-	AnalogSlider_SettingSlider->SetValue(CachedOwningScalarDataObject->GetCurrentValue());
+	// Atualiza o valor atual exibido no slider sem disparar alteração de backend.
+	{
+		TGuardValue<bool> SyncGuard(bIsSyncingSliderValue, true);
+		AnalogSlider_SettingSlider->SetValue(CachedOwningScalarDataObject->GetCurrentValue());
+	}
 	
 	if (CachedOwningScalarDataObject->HasLinkedChild())
 	{
@@ -73,8 +79,8 @@ void UWidget_ListEntry_Scalar::OnOwningListDataObjectModified(UListDataObject_Ba
 
 void UWidget_ListEntry_Scalar::OnSliderValueChanged(const float Value)
 {
-	// Aborta se o DataObject for inválido.
-	if (!CachedOwningScalarDataObject) return;
+	// Aborta durante sincronização programática ou se o DataObject for inválido.
+	if (bIsSyncingSliderValue || !CachedOwningScalarDataObject) return;
 	
 	// Repassa o novo valor do slider para o DataObject.
 	CachedOwningScalarDataObject->SetCurrentValueFromSlider(Value);

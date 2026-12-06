@@ -143,4 +143,12 @@ protected:
 	// Função Helper que instancia e configura um slot de opção com o texto fornecido
 	UWidget_CarouselOption* CreateCarouselOption(const FText& InText) const;
 	
+	// Atualiza a visibilidade dos slots para manter visível apenas o item ativo (e o anterior durante transição)
+	void UpdateOptionsVisibility(int32 PrimaryIndex, int32 SecondaryIndex = INDEX_NONE) const;
+	
+	// Verifica periodicamente se a transição terminou para ocultar o slot anterior
+	void CheckTransitionFinished();
+
+	// Handle do timer que monitora o fim da animação de transição do carrossel
+	FTimerHandle TransitionVisibilityTimerHandle;
 };

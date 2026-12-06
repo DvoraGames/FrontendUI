@@ -29,6 +29,13 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Carousel")
 	void NextItem(bool& bDidMove);
+
+	// Limpa qualquer transição em andamento no SWidgetCarousel.
+	UFUNCTION(BlueprintCallable, Category = "Carousel")
+	void ResetTransition() const;
+	
+	UFUNCTION(BlueprintCallable, Category = "Carousel")
+	bool IsInTransition() const;
 	
 protected:
 	// ----------------------------------------------------------

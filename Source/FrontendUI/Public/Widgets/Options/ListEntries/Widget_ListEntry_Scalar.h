@@ -70,4 +70,7 @@ private:
 	// Cache do DataObject escalar associado a esta entry.	
 	UPROPERTY(Transient)
 	UListDataObject_Scalar* CachedOwningScalarDataObject;
+
+	// Evita reentrância ao sincronizar o valor do slider programaticamente.
+	bool bIsSyncingSliderValue = false;
 };
